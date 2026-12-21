@@ -1,0 +1,24 @@
+# dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# design-check scratch (screenshots, browser profiles)
+.taste-skill/
+shots/
+npm-debug.log*
+.claude/
+
+# Netlify local
+.netlify/
