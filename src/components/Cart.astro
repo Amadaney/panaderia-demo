@@ -1,0 +1,35 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+interface Props {
+  lang: Lang;
+}
+const t = ui[Astro.props.lang];
+---
+
+<dialog class="cart" aria-labelledby="cart-title" data-cart>
+  <div class="cart__in">
+    <header><h2 id="cart-title">{t.cart}</h2><button type="button" class="x" data-cart-close aria-label={t.close}>×</button></header>
+    <div data-cart-empty><p>{t.cartEmpty}</p><button type="button" class="btn" data-cart-close data-to-shop>{t.heroCta}</button></div>
+    <form novalidate hidden data-cart-form>
+      <p class="cart__day">{t.msgDay}: <b data-cart-day></b></p>
+      <ul data-cart-lines></ul>
+      <div class="cart__sum">
+        <p data-saved-row hidden><span>{t.saved}</span><span data-saved></span></p>
+        <p class="cart__total"><span>{t.total}</span><output data-total aria-live="polite"></output></p>
+        <small>{t.shipping}</small>
+      </div>
+      <label>{t.name}<input name="name" autocomplete="name" maxlength="80" aria-describedby="name-error" /></label>
+      <p class="error" id="name-error" data-name-error hidden>{t.nameError}</p>
+      <fieldset>
+        <legend>{t.delivery}</legend>
+        <label><input type="radio" name="delivery" value="pickup" checked /> {t.pickup}</label>
+        <label><input type="radio" name="delivery" value="home" /> {t.home}</label>
+      </fieldset>
+      <label>{t.note}<textarea name="note" rows="2" maxlength="300" placeholder={t.notePlaceholder}></textarea></label>
+      <button class="btn btn--wide" data-cart-send>{t.send}</button>
+    </form>
+  </div>
+</dialog>
+<div class="phonebar" data-phonebar hidden>
+  <button type="button" class="btn btn--wide" data-cart-open aria-haspopup="dialog"><span>{t.openCart} (<span data-count>0</span>)</span> <b data-total-bar></b></button>
+</div>

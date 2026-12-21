@@ -1,0 +1,33 @@
+---
+// Encargo de tortas: la torta se ve desde arriba, con el tamaño, el sabor y el mensaje elegidos.
+import Region from './Region.astro';
+import { ui } from '../i18n/ui';
+import type { Ctx } from '../lib/render';
+interface Props {
+  ctx: Ctx;
+}
+const { ctx } = Astro.props;
+const t = ui[ctx.lang];
+---
+
+<section class="cakes" id="tortas" data-cakes hidden={!ctx.content.cakes.on}>
+  <div class="wrap cakes__grid">
+    <div class="cake" role="img" aria-label={t.cakeLook} data-cake>
+      <img src="/img/torta-crema.webp" srcset="/img/torta-crema-480.webp 480w, /img/torta-crema.webp 900w" sizes="(min-width: 900px) 540px, 86vw" alt="" loading="lazy" width="900" height="898" data-cake-photo />
+      <p aria-hidden="true" data-cake-text>{t.cakePlaceholder}</p>
+    </div>
+    <div>
+      <Region name="cakeText" ctx={ctx} class="cakes__text" />
+      <form novalidate data-cake-form>
+        <fieldset><legend>{t.cakeSize}</legend><Region name="cakeSizes" ctx={ctx} class="picks" /></fieldset>
+        <fieldset><legend>{t.cakeFlavor}</legend><Region name="cakeFlavors" ctx={ctx} class="picks picks--flavor" /></fieldset>
+        <label>{t.cakeMessage}<input name="message" maxlength="32" autocomplete="off" placeholder={t.cakePlaceholder} aria-describedby="msg-help" /><small id="msg-help">{t.cakeHelp}</small></label>
+        <div class="two">
+          <label>{t.cakeDay}<input type="date" name="day" required aria-describedby="day-help" /><small id="day-help" data-day-help></small></label>
+          <label>{t.name}<input name="name" autocomplete="name" maxlength="80" aria-describedby="cake-name-error" /><small class="error" id="cake-name-error" data-cake-name-error hidden>{t.nameError}</small></label>
+        </div>
+        <div class="cakes__send"><p>{t.cakeTotal} <output data-cake-total aria-live="polite"></output></p><button class="btn">{t.cakeSend}</button></div>
+      </form>
+    </div>
+  </div>
+</section>

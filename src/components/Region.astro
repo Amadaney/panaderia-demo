@@ -1,0 +1,15 @@
+---
+// Una parte de la web que cambia con el contenido del dueño (ver lib/render.ts).
+import { regions, type Ctx, type RegionName } from '../lib/render';
+
+interface Props {
+  name: RegionName;
+  ctx: Ctx;
+  as?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { name, ctx, as: Tag = 'div', ...rest } = Astro.props;
+---
+
+<Tag data-region={name} {...rest} set:html={regions[name](ctx)} />

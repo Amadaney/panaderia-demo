@@ -1,0 +1,49 @@
+---
+import '@fontsource/sansita/700.css';
+import '@fontsource/sansita/800.css';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource/yellowtail';
+import '../styles/site.css';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** La misma página en el otro idioma. */
+  altHref: string;
+  siteName: string;
+}
+const { lang, title, description, altHref, siteName } = Astro.props;
+const other = lang === 'es' ? 'en' : 'es';
+const here = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/img/compartir.jpg', Astro.site);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={here} />
+    <link rel="alternate" hreflang={lang} href={here} />
+    <link rel="alternate" hreflang={other} href={new URL(altHref, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#F3F4F0" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_EC' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

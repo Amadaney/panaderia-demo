@@ -1,0 +1,100 @@
+---
+// La página completa. La usan / (español) y /en/ (inglés).
+import Base from '../layouts/Base.astro';
+import Region from './Region.astro';
+import Cart from './Cart.astro';
+import Cake from './Cake.astro';
+import { ui, type Lang } from '../i18n/ui';
+import { initialContent } from '../lib/initial';
+import { tr } from '../lib/rules';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const es = lang === 'es';
+const t = ui[lang];
+const content = await initialContent();
+const now = new Date();
+const ctx = { content, lang, now };
+const alt = es ? '/en/' : '/';
+// "<" escapado para que ningún texto pueda cerrar la etiqueta script.
+const data = JSON.stringify({ content, lang, now: now.toISOString() }).replace(/</g, '\\u003c');
+---
+
+<Base lang={lang} title={`${content.business.name} · ${tr(content.hero.title, lang)}`} description={t.metaDescription} altHref={alt} siteName={content.business.name}>
+  <a class="skip" href="#main">{t.skip}</a>
+  <Region name="notice" ctx={ctx} />
+
+  <header class="top">
+    <div class="wrap top__bar">
+      <a class="brand" href={es ? '/' : '/en/'}><Region name="brand" ctx={ctx} as="span" /></a>
+      <nav id="menu" aria-label={t.menu}>
+        <a href="#pan">{t.shop}</a>
+        <a href="#tortas" data-cakes-link hidden={!content.cakes.on}>{t.cakes}</a>
+        <a href="#horno">{t.story}</a>
+        <a href="#visita">{t.visit}</a>
+      </nav>
+      <a class="lang" href={alt} hreflang={es ? 'en' : 'es'} aria-label={t.otherLang}>{es ? 'EN' : 'ES'}</a>
+      <button type="button" class="btn bag" data-cart-open aria-haspopup="dialog">{t.cart} <span class="bag__n" data-count>0</span><span class="visually-hidden">{t.inCart}</span></button>
+      <button type="button" class="burger" aria-expanded="false" aria-controls="menu" data-menu><span class="visually-hidden">{t.menu}</span><i></i><i></i></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="table">
+      <div class="table__top">
+        <img class="flour flour--a" src="/img/harina-a.webp" alt="" />
+        <img class="flour flour--b" src="/img/harina-b.webp" alt="" />
+        <img class="pin" src="/img/rodillo.webp" alt="" />
+        <Region name="table" ctx={ctx} as="ul" class="breads" aria-label={t.tableLabel} />
+        <div class="table__text">
+          <Region name="hero" ctx={ctx} />
+          <div class="table__go"><a class="btn btn--gold" href="#pan">{t.heroCta}</a><a class="btn btn--line" href="#tortas" data-cakes-link hidden={!content.cakes.on}>{t.heroCake}</a></div>
+          <Region name="status" ctx={ctx} as="p" class="status" />
+        </div>
+      </div>
+    </section>
+
+    <section class="counter wrap" id="pan" aria-labelledby="pan-title">
+      <div class="counter__head">
+        <Region name="counterTitle" ctx={ctx} as="h2" id="pan-title" />
+        <Region name="days" ctx={ctx} class="days" role="group" aria-label={t.dayLabel} />
+      </div>
+      <p class="visually-hidden" role="status" data-status></p>
+      <Region name="counter" ctx={ctx} class="batches" />
+      <Region name="others" ctx={ctx} class="others" />
+    </section>
+
+    <Region name="promo" ctx={ctx} class="promos wrap" />
+
+    <Cake ctx={ctx} />
+
+    <section class="oven" id="horno">
+      <img class="oven__bg" src="/img/panadero.webp" srcset="/img/panadero-800.webp 800w, /img/panadero.webp 1600w" sizes="100vw" alt={es ? 'Panadero sacando panes del horno de leña con una pala' : 'Baker taking bread out of the wood oven with a peel'} loading="lazy" width="1600" height="1067" />
+      <div class="wrap"><Region name="story" ctx={ctx} class="oven__text" /></div>
+    </section>
+
+    <section class="help wrap">
+      <img src="/img/masa.webp" srcset="/img/masa-800.webp 800w, /img/masa.webp 1600w" sizes="(min-width: 900px) 560px, 92vw" alt={es ? 'Masas en fila sobre tela, listas para entrar al horno' : 'Rows of dough on cloth, ready for the oven'} loading="lazy" width="800" height="533" />
+      <div><h2>{t.faqTitle}</h2><Region name="faq" ctx={ctx} class="faq" /></div>
+    </section>
+  </main>
+
+  <footer class="foot" id="visita">
+    <img class="flour flour--b" src="/img/harina-b.webp" alt="" loading="lazy" />
+    <div class="wrap foot__grid">
+      <h2>{t.visitTitle}</h2>
+      <div><h3>{t.hours}</h3><Region name="hours" ctx={ctx} as="dl" class="hours" /></div>
+      <div><h3>{t.contact}</h3><Region name="contact" ctx={ctx} class="contact" /></div>
+    </div>
+    <div class="wrap foot__end">
+      <p>{t.demo}</p>
+      <p><a href={es ? '/creditos/' : '/en/credits/'}>{t.credits}</a><a href="/panel/">{t.owner}</a></p>
+    </div>
+  </footer>
+
+  <Cart lang={lang} />
+  <script type="application/json" id="site-data" set:html={data} />
+  <script>import '../scripts/site';</script>
+</Base>
