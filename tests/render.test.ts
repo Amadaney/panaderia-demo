@@ -55,11 +55,11 @@ describe('el pedido', () => {
   const day = '2026-12-22';
   it('cobra el precio con promo y lo manda al WhatsApp del panel', () => {
     const c = base();
-    c.business.whatsapp = '593999999999';
+    c.business.whatsapp = '12025550199';
     const list = lines(setQty({}, 'canela', 2), c, 'es', day);
     expect(sum(list, 'total')).toBe(256);
     const url = orderUrl(list, c, 'es', { name: 'Ana & José', day, home: true, note: '¿Con café?' });
-    expect(url).toContain('593999999999');
+    expect(url).toContain('12025550199');
     expect(decodeURIComponent(url)).toMatch(/Ana & José/);
     expect(decodeURIComponent(url)).toMatch(/martes,? 22 de diciembre/);
   });

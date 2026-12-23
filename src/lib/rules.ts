@@ -278,7 +278,7 @@ export function problems(c: Content): Problem[] {
   }
   c.hours.forEach((d, i) => !d.closed && d.close <= d.open && add('horario', `El ${dayNames.es[i].toLowerCase()} cierra antes de abrir.`));
   c.closures.forEach((x) => x.date || add('horario', 'Hay un día cerrado sin fecha.'));
-  if (!/^\d{8,15}$/.test(c.business.whatsapp)) add('horario', 'Escribe el WhatsApp con código de país, solo números. Ejemplo: 593991234567.');
+  if (!/^\d{8,15}$/.test(c.business.whatsapp)) add('horario', 'Escribe el WhatsApp con código de país, solo números. En Ecuador: 5939 y ocho números más.');
   if (!c.business.name.trim()) add('horario', 'Falta el nombre del negocio.');
   if (!tr(c.hero.title, 'es')) add('textos', 'El título de la portada está vacío.');
   return out;

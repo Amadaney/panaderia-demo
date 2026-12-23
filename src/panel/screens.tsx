@@ -227,7 +227,7 @@ export function Schedule({ c, set }: Screen) {
       </Card>
       <Card title="Contacto">
         <Field label="Nombre del negocio" max={60} value={b.name} onInput={(v) => biz({ name: v })} />
-        <Field label="WhatsApp donde llegan los pedidos" inputMode="tel" max={16} help="Con código de país y solo números. Ejemplo: 593991234567." value={b.whatsapp} onInput={(v) => biz({ whatsapp: v.replace(/\D/g, '') })} />
+        <Field label="WhatsApp donde llegan los pedidos" inputMode="tel" max={16} help="Con código de país y solo números. En Ecuador: 5939 y ocho números más." value={b.whatsapp} onInput={(v) => biz({ whatsapp: v.replace(/\D/g, '') })} />
         <BiField label="Dirección" max={160} value={b.address} onInput={(address) => biz({ address })} />
         <Field label="Enlace de Google Maps" type="url" help="En Google Maps: Compartir, y copia el enlace." value={b.mapUrl} onInput={(mapUrl) => biz({ mapUrl })} />
         <BiField label="Entrega a domicilio" max={160} value={b.delivery} onInput={(delivery) => biz({ delivery })} />
