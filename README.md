@@ -2,7 +2,9 @@
 
 A bilingual one-page site for a bakery, with an owner panel. Visitors see which breads come out of the oven each day and at what time, reserve them by WhatsApp, and order a cake with their own message on it. The owner runs everything from a phone.
 
-**Demo project by Linda Liu.** "Miga y Leña" is a fictional bakery in Cuenca, Ecuador. In the demo, the panel saves only in the visitor's browser, so anyone can try it at `/panel/`.
+**Demo project by Linda Liu.** "Miga y Leña" is a fictional bakery in Cuenca, Ecuador. In the demo, the panel saves only in the visitor's browser, so anyone can try it.
+
+**Live:** [site](https://miga-y-lena-demo.netlify.app) · [owner panel](https://miga-y-lena-demo.netlify.app/panel/)
 
 | Site | Owner panel |
 |---|---|

@@ -35,6 +35,6 @@ Pide 50 % al iniciar y 50 % al entregar. Deja por escrito quién paga dominio y 
 
 ## Mensaje para ofrecerla por WhatsApp
 
-> Hola, [nombre]. Soy Linda, desarrolladora web. Hice una web para panaderías donde sus clientes ven qué pan sale hoy y a qué hora, lo apartan y encargan tortas, todo por WhatsApp y sin comisiones. Usted mismo cambia panes, precios y horarios desde su celular. Aquí puede ver un ejemplo: [enlace a la demo]. Si le interesa, le preparo una con sus panes en unos días. ¿Le cuento los detalles?
+> Hola, [nombre]. Soy Linda, desarrolladora web. Hice una web para panaderías donde sus clientes ven qué pan sale hoy y a qué hora, lo apartan y encargan tortas, todo por WhatsApp y sin comisiones. Usted mismo cambia panes, precios y horarios desde su celular. Aquí puede ver un ejemplo: https://miga-y-lena-demo.netlify.app. Si le interesa, le preparo una con sus panes en unos días. ¿Le cuento los detalles?
 
-Antes de enviarlo: cambia [nombre] y [enlace a la demo]. La demo todavía no está publicada.
+Antes de enviarlo: cambia [nombre].
