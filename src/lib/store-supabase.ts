@@ -42,10 +42,11 @@ export function supabaseStore(url: string, key: string, client = createClient(ur
     } catch (e) {
       if (!(e instanceof StoreError)) throw e;
       if (e.code === 'network') unsure.add(text);
-      if (e.code !== 'conflict' || !unsure.size) throw e;
+      if (e.code !== 'conflict') throw e;
+      // Si la conexión se corta, el navegador puede reenviar la petición solo: el conflicto puede ser con lo mío.
       const now = await published();
       const mine = now && JSON.stringify(now.content);
-      if (!mine || now.version !== expected + 1 || !unsure.has(mine)) throw e;
+      if (!mine || now.version !== expected + 1 || (mine !== text && !unsure.has(mine))) throw e;
       unsure.clear();
       return mine === text ? now.version : publish(content, now.version);
     }

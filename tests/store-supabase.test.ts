@@ -124,6 +124,13 @@ describe('publicar', () => {
     await expect(s.publish(named('Nueva'), 0)).rejects.toEqual(code('network'));
     expect(await s.publish(named('Nueva'), 0)).toBe(1);
   });
+  it('si el navegador reenvía solo la petición cortada, tampoco acusa a otra persona', async () => {
+    // Chrome repite el POST cuando se corta la conexión: el panel solo ve el conflicto del segundo envío.
+    const s = await inside();
+    await (await inside()).publish(named('Nueva'), 0);
+    expect(await s.publish(named('Nueva'), 0)).toBe(1);
+    expect((await s.versions()).length).toBe(1);
+  });
   it('avisa si otra persona publicó antes', async () => {
     const [a, b] = [await inside(), await inside()];
     await a.publish(named('De A'), 0);
