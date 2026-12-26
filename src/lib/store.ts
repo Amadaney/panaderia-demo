@@ -13,10 +13,23 @@ export interface Version extends Published {
   date: string;
 }
 export class StoreError extends Error {
-  constructor(public code: 'conflict' | 'login' | 'not-admin' | 'network' | 'space') {
+  constructor(public code: 'conflict' | 'login' | 'not-admin' | 'session' | 'wait' | 'network' | 'space' | 'photo-size' | 'photo-type') {
     super(code);
   }
 }
+
+const messages: Record<StoreError['code'], string> = {
+  conflict: 'Otra persona publicó cambios mientras editabas. Tu borrador queda guardado: recarga la página y revisa la lista antes de publicar, para no borrar lo suyo.',
+  login: 'El correo o la contraseña no coinciden.',
+  'not-admin': 'Esa cuenta no tiene permiso para editar esta web.',
+  session: 'Tu sesión se cerró. Entra otra vez: lo que escribiste sigue aquí.',
+  wait: 'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.',
+  network: 'No pudimos conectar. Revisa tu internet y vuelve a intentar.',
+  space: 'No queda espacio en este navegador para más fotos.',
+  'photo-size': 'La foto pesa demasiado. Prueba con otra, o con una captura de pantalla de esa foto.',
+  'photo-type': 'Ese tipo de archivo no sirve. Usa una foto JPG, PNG o WebP.',
+};
+export const say = (e: unknown) => (e instanceof StoreError ? messages[e.code] : 'Algo falló. Vuelve a intentar.');
 
 export interface PanelStore {
   mode: 'demo' | 'supabase';

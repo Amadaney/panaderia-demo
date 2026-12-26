@@ -2,6 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useId, useRef, useState } from 'preact/hooks';
 import { PhotoError, preparePhoto } from '../lib/photo';
+import { say } from '../lib/store';
 import type { Bi, Img } from '../lib/types';
 
 export function Field(p: { label: string; help?: string; value: string; onInput: (v: string) => void; type?: 'text' | 'search' | 'date' | 'time' | 'url' | 'email'; max?: number; long?: boolean; inputMode?: 'numeric' | 'decimal' | 'tel'; placeholder?: string }) {
@@ -85,7 +86,7 @@ export function Photo(p: { label: string; value: Img | null; upload: (b: Blob, c
       const { blob, cutout } = await preparePhoto(file);
       p.onChange(await p.upload(blob, cutout));
     } catch (e) {
-      setError(e instanceof PhotoError ? e.message : 'No se pudo subir la foto. Revisa tu internet y vuelve a intentar.');
+      setError(e instanceof PhotoError ? e.message : say(e));
     } finally {
       setBusy(false);
       if (input.current) input.current.value = '';

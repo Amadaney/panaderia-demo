@@ -1,8 +1,9 @@
 // El panel: entrar, editar el borrador, verlo en vivo y publicar.
+import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import factory from '../data/contenido.json';
 import { changes, clean, problems, type Section } from '../lib/rules';
-import { StoreError, panelStore, resetDemo, type PanelStore, type Version } from '../lib/store';
+import { StoreError, panelStore, resetDemo, say, type PanelStore, type Version } from '../lib/store';
 import type { Content } from '../lib/types';
 import { Breads, Cakes, History, Home, Promos, Schedule, Texts, type Screen } from './screens';
 
@@ -13,20 +14,17 @@ type Tab = (typeof tabs)[number][0];
 /** A qué parte de la web salta la vista previa en cada pestaña. */
 const places: Partial<Record<Tab, string>> = { hoy: 'main', panes: 'pan', tortas: 'tortas', horario: 'visita', textos: 'main', promos: 'pan' };
 
-const messages: Record<StoreError['code'], string> = {
-  conflict: 'Otra persona publicó cambios mientras editabas. Recarga la página para ver lo último: tu borrador queda guardado.',
-  login: 'El correo o la contraseña no coinciden.',
-  'not-admin': 'Esa cuenta no tiene permiso para editar esta web.',
-  network: 'No pudimos conectar. Revisa tu internet y vuelve a intentar.',
-  space: 'No queda espacio en este navegador para más fotos.',
-};
-const say = (e: unknown) => (e instanceof StoreError ? messages[e.code] : 'Algo falló. Vuelve a intentar.');
+
+// Supabase avisa en la dirección si el enlace del correo ya venció. Se lee antes de que la librería la limpie.
+const badLink = /[#&]error=/.test(location.hash) ? 'Ese enlace ya venció o ya se usó. Escribe tu correo y pide otro en "Olvidé mi contraseña".' : '';
 
 export function App() {
   const [store, setStore] = useState<PanelStore | null>(null);
   const [inside, setInside] = useState<boolean | null>(null);
-  const [newPass, setNewPass] = useState(new URLSearchParams(location.search).get('clave') === 'nueva');
+  const [newPass, setNewPass] = useState(!badLink && new URLSearchParams(location.search).get('clave') === 'nueva');
   const [error, setError] = useState('');
+  const [again, setAgain] = useState(false);
+  const [entries, setEntries] = useState(0);
   useEffect(() => {
     panelStore().then(async (s) => {
       setInside(await s.session());
@@ -36,14 +34,26 @@ export function App() {
   if (error) return <main class="login"><h1>Panel</h1><p class="bad" role="alert">{error}</p><button type="button" class="b b--main" onClick={() => location.reload()}>Intentar otra vez</button></main>;
   if (!store) return <p class="wait">Abriendo el panel…</p>;
   if (newPass && inside) return <NewPassword store={store} done={() => { history.replaceState(null, '', '/panel/'); setNewPass(false); }} />;
-  if (!inside) return <Login store={store} done={() => setInside(true)} />;
-  return <Editor store={store} out={() => void store.signOut().then(() => setInside(false))} />;
+  if (!inside) return <main><Login store={store} note={badLink} done={() => setInside(true)} /></main>;
+  return (
+    <>
+      <Editor store={store} entries={entries} expired={() => setAgain(true)} out={() => void store.signOut().then(() => setInside(false))} />
+      {again && <Again close={() => setAgain(false)}><Login store={store} note={say(new StoreError('session'))} done={() => { setAgain(false); setEntries((n) => n + 1); }} /></Again>}
+    </>
+  );
 }
 
-function Login({ store, done }: { store: PanelStore; done: () => void }) {
+/** La sesión se cerró a mitad del trabajo: se entra aquí mismo, sin perder lo escrito. */
+function Again({ close, children }: { close: () => void; children: ComponentChildren }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => ref.current?.showModal(), []);
+  return <dialog ref={ref} class="confirm" aria-label="Entrar otra vez" onClose={close}>{children}</dialog>;
+}
+
+function Login({ store, note = '', done }: { store: PanelStore; note?: string; done: () => void }) {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState(note);
   const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -51,7 +61,7 @@ function Login({ store, done }: { store: PanelStore; done: () => void }) {
     try { await fn(); } catch (e) { setMsg(say(e)); } finally { setBusy(false); }
   };
   return (
-    <main class="login">
+    <div class="login">
       <h1>Panel de tu web</h1>
       <form onSubmit={(e) => { e.preventDefault(); void run(async () => { await store.signIn(email.trim(), pass); done(); }); }}>
         <div class="field"><label for="mail">Correo</label><input id="mail" type="email" autocomplete="username" required value={email} onInput={(e) => setEmail((e.target as HTMLInputElement).value)} /></div>
@@ -60,7 +70,7 @@ function Login({ store, done }: { store: PanelStore; done: () => void }) {
         <button class="b b--main" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
         <button type="button" class="b b--text" disabled={busy} onClick={() => (email.trim() ? void run(async () => { await store.sendReset(email.trim()); setMsg('Si esa cuenta existe, te llegó un correo para crear una contraseña nueva.'); }) : setMsg('Escribe tu correo arriba y vuelve a tocar aquí.'))}>Olvidé mi contraseña</button>
       </form>
-    </main>
+    </div>
   );
 }
 
@@ -73,7 +83,7 @@ function NewPassword({ store, done }: { store: PanelStore; done: () => void }) {
       <form onSubmit={(e) => {
         e.preventDefault();
         if (pass.length < 10) return setMsg('Usa al menos 10 caracteres.');
-        store.setPassword(pass).then(done).catch(() => setMsg('No se pudo cambiar. Usa una contraseña distinta a la anterior, o pide otro correo.'));
+        store.setPassword(pass).then(done).catch((e) => setMsg(e instanceof StoreError && e.code === 'network' ? say(e) : 'No se pudo cambiar. Usa una contraseña distinta a la anterior, o pide otro correo.'));
       }}>
         <div class="field"><label for="np">Escríbela aquí</label><input id="np" type="password" autocomplete="new-password" value={pass} onInput={(e) => setPass((e.target as HTMLInputElement).value)} /><small>Al menos 10 caracteres.</small></div>
         {msg && <p class="bad" role="alert">{msg}</p>}
@@ -83,14 +93,15 @@ function NewPassword({ store, done }: { store: PanelStore; done: () => void }) {
   );
 }
 
-function Editor({ store, out }: { store: PanelStore; out: () => void }) {
+function Editor({ store, entries, expired, out }: { store: PanelStore; entries: number; expired: () => void; out: () => void }) {
   const [live, setLive] = useState<{ content: Content; version: number } | null>(null);
   const [draft, setDraft] = useState<Content | null>(null);
   const [past, setPast] = useState<Content[]>([]);
   const [[tab, opened], setView] = useState<[Tab, string | undefined]>(['hoy', undefined]);
   const [ask, setAsk] = useState(false);
-  const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
-  const [saved, setSaved] = useState<'ok' | 'saving' | 'bad'>('ok');
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean; draft?: boolean } | null>(null);
+  const [tries, setTries] = useState(0);
+  const [saved, setSaved] = useState<'ok' | 'saving' | 'bad' | 'closed'>('ok');
   const [busy, setBusy] = useState(false);
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [look, setLook] = useState(false);
@@ -99,6 +110,9 @@ function Editor({ store, out }: { store: PanelStore; out: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const lastEdit = useRef(0);
   const dirty = useRef(false);
+  const latest = useRef(draft);
+  latest.current = draft;
+  const saving = useRef(Promise.resolve());
 
   useEffect(() => {
     Promise.all([store.published(), store.draft()])
@@ -129,12 +143,35 @@ function Editor({ store, out }: { store: PanelStore; out: () => void }) {
   useEffect(() => {
     if (!draft || !live || !dirty.current) return;
     const id = setTimeout(() => {
-      store.saveDraft(changes(live.content, draft).length ? draft : null)
-        .then(() => { dirty.current = false; setSaved('ok'); })
-        .catch((e) => { setSaved('bad'); setMsg({ text: `El borrador no se guardó. ${say(e)}`, bad: true }); });
+      // En fila: si la señal es lenta, un guardado viejo no puede llegar después y pisar al nuevo.
+      saving.current = saving.current
+        .then(() => (latest.current === draft && dirty.current ? store.saveDraft(changes(live.content, draft).length ? draft : null) : undefined))
+        .then(() => {
+          if (latest.current !== draft) return;
+          dirty.current = false;
+          setSaved('ok');
+          setMsg((m) => (m?.draft ? null : m));
+        })
+        .catch((e) => {
+          const closed = e instanceof StoreError && e.code === 'session';
+          setSaved(closed ? 'closed' : 'bad');
+          setMsg({ text: `El borrador no se guardó. ${say(e)}`, bad: true, draft: true });
+          if (closed) expired();
+        });
     }, 500);
     return () => clearTimeout(id);
-  }, [draft, live, store]);
+  }, [draft, live, store, tries, entries]);
+  // Si no se pudo guardar, vuelve a probar solo: cada 10 segundos y apenas regresa el internet.
+  useEffect(() => {
+    if (saved !== 'bad') return;
+    const retry = () => setTries((n) => n + 1);
+    const id = setInterval(retry, 10_000);
+    window.addEventListener('online', retry);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('online', retry);
+    };
+  }, [saved]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => dirty.current && e.preventDefault();
     window.addEventListener('beforeunload', warn);
@@ -178,6 +215,7 @@ function Editor({ store, out }: { store: PanelStore; out: () => void }) {
   const publish = async () => {
     setBusy(true);
     try {
+      await saving.current;
       const content = clean(draft);
       const version = await store.publish(content, live.version);
       dirty.current = false;
@@ -188,7 +226,14 @@ function Editor({ store, out }: { store: PanelStore; out: () => void }) {
       setMsg({ text: 'Publicado. Tu web ya muestra los cambios.' });
       if (tab === 'historial') void store.versions().then(setVersions);
     } catch (e) {
-      setMsg({ text: say(e), bad: true });
+      // Un fallo de internet se borra solo cuando el borrador logra guardarse; los demás se quedan a la vista.
+      setMsg({ text: say(e), bad: true, draft: e instanceof StoreError && e.code === 'network' });
+      if (e instanceof StoreError && e.code === 'session') expired();
+      // Al publicar, la otra persona vació el borrador: se guarda otra vez para cumplir lo que dice el aviso.
+      if (e instanceof StoreError && e.code === 'conflict') {
+        dirty.current = true;
+        setTries((n) => n + 1);
+      }
     } finally {
       setBusy(false);
       setAsk(false);
