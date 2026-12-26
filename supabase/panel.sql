@@ -102,5 +102,6 @@ drop policy if exists "admin borra fotos" on storage.objects;
 create policy "admin borra fotos" on storage.objects for delete to authenticated
   using (bucket_id = 'fotos' and (select public.is_admin()));
 
--- DESPUÉS de crear al dueño en Authentication > Users, corre esto con SU correo:
--- insert into public.admins (user_id) select id from auth.users where email = 'correo@ejemplo.com';
+-- DESPUÉS de crear al dueño en Authentication > Users, corre esto con SU correo, en minúsculas y sin los dos guiones.
+-- Tiene que salir una fila. Si no sale ninguna, el correo no coincide y el dueño no podrá editar.
+-- insert into public.admins (user_id) select id from auth.users where email = 'correo@ejemplo.com' on conflict do nothing returning user_id;
