@@ -96,7 +96,7 @@ export function Breads({ c, set, go, upload, opened }: Screen) {
         <li key={x.id}>
           <button type="button" class="open" onClick={() => go('panes', x.id)}><Thumb img={x.image} /><span><b>{name(x)}</b><small>{x.available ? `${x.time}, ${daysText(x.days)}` : 'En pausa'}</small></span></button>
           <PriceInput hideLabel label={`Precio de ${name(x)}`} value={x.price} onInput={(price) => put({ ...x, price })} />
-          <Switch hideLabel label={`Hornear ${name(x)}`} on={x.available} onChange={(available) => put({ ...x, available })} />
+          <Switch state={x.available ? 'Se hornea' : 'En pausa'} label={`Hornear ${name(x)}`} on={x.available} onChange={(available) => put({ ...x, available })} />
           {!q && <Moves i={i} n={c.products.length} name={name(x)} move={(to) => set({ ...c, products: moved(c.products, i, to) })} />}
         </li>
       ))}</ul>

@@ -60,12 +60,14 @@ export function PriceInput(p: { value: number; onInput: (v: number) => void; lab
   );
 }
 
-export function Switch(p: { label: string; on: boolean; onChange: (v: boolean) => void; hideLabel?: boolean }) {
+/** `state`: palabra corta bajo el interruptor cuando el nombre ya se lee al lado. */
+export function Switch(p: { label: string; on: boolean; onChange: (v: boolean) => void; state?: string }) {
   return (
-    <label class="switch">
+    <label class={p.state ? 'switch switch--mini' : 'switch'}>
       <input type="checkbox" role="switch" checked={p.on} onChange={(e) => p.onChange((e.target as HTMLInputElement).checked)} />
       <i aria-hidden="true" />
-      <span class={p.hideLabel ? 'sr' : undefined}>{p.label}</span>
+      <span class={p.state ? 'sr' : undefined}>{p.label}</span>
+      {p.state && <small aria-hidden="true">{p.state}</small>}
     </label>
   );
 }

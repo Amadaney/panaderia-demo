@@ -36,6 +36,7 @@ aside button, aside a { display: block; width: 100%; min-height: 44px; padding: 
 aside button:hover, aside a:hover { background: #ffffff1a; }
 aside [aria-current], aside [aria-current]:hover { background: var(--flour); color: var(--ink); }
 aside :focus-visible { outline-color: var(--crust); }
+.tabs__more { display: none; }
 .aside__end { margin-top: auto; font-size: 0.9375rem; }
 
 .work { position: relative; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: 20px; padding: 30px clamp(18px, 3vw, 44px) 60px; }
@@ -75,6 +76,9 @@ textarea { min-height: 96px; resize: vertical; }
 .switch input:checked + i { background: #56702f; }
 .switch input:checked + i::after { translate: 20px 0; }
 .switch input:focus-visible + i { outline: 3px solid var(--bad); outline-offset: 2px; }
+
+.switch--mini { flex-direction: column; justify-content: center; gap: 2px; min-width: 72px; }
+.switch--mini small { font-size: 0.875rem; line-height: 1.2; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .tiles button { display: grid; gap: 4px; align-content: start; padding: 18px; border: 0; border-radius: 20px; background: var(--blue); text-align: left; }
@@ -136,6 +140,8 @@ button.open:hover b { text-decoration: underline; text-underline-offset: 3px; }
   .panel { grid-template: auto 1fr auto / minmax(0, 1fr); }
   aside { grid-row: auto; padding: 0; }
   .logo { display: none; }
+  .tabs { position: relative; }
+  aside .tabs__more { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center end; width: 72px; padding: 0 14px 4px 0; border-radius: 0; background: linear-gradient(to right, transparent, var(--ink) 55%); font-size: 1.75rem; }
   aside nav { display: flex; overflow-x: auto; padding: 8px 12px; scrollbar-width: none; }
   aside nav button { flex: none; width: auto; padding-inline: 16px; border-radius: 99px; }
   .aside__end { display: flex; margin: 0; padding: 0 12px 8px; }

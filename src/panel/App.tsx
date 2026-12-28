@@ -2,7 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import factory from '../data/contenido.json';
-import { changes, clean, problems, type Section } from '../lib/rules';
+import { BIG, changes, clean, problems, type Section } from '../lib/rules';
 import { StoreError, panelStore, resetDemo, say, type PanelStore, type Version } from '../lib/store';
 import type { Content } from '../lib/types';
 import { Breads, Cakes, History, Home, Promos, Schedule, Texts, type Screen } from './screens';
@@ -254,7 +254,7 @@ function Editor({ store, entries, expired, out }: { store: PanelStore; entries: 
     <div class={`panel${look ? ' is-look' : ''}`}>
       <aside>
         <p class="logo">{draft.business.name || 'Tu web'}</p>
-        <nav aria-label="Secciones del panel">{tabs.map(([id, label]) => <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>{label}</button>)}</nav>
+        <Tabs tab={tab} go={go} />
         <div class="aside__end">
           <a href="/" target="_blank" rel="noopener">Abrir mi web</a>
           {store.mode === 'supabase' ? <button type="button" onClick={out}>Salir</button>
@@ -293,6 +293,24 @@ function Editor({ store, entries, expired, out }: { store: PanelStore; entries: 
   );
 }
 
+/** Las secciones. En el celular no caben todas: la flecha avisa que hay más. */
+function Tabs({ tab, go }: { tab: Tab; go: (t: string) => void }) {
+  const nav = useRef<HTMLElement>(null);
+  const [more, setMore] = useState(false);
+  const check = () => nav.current && setMore(nav.current.scrollWidth - nav.current.clientWidth - nav.current.scrollLeft > 8);
+  useEffect(() => {
+    const watch = new ResizeObserver(check);
+    watch.observe(nav.current!);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <div class="tabs">
+      <nav ref={nav} aria-label="Secciones del panel" onScroll={check}>{tabs.map(([id, label]) => <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>{label}</button>)}</nav>
+      {more && <button type="button" class="tabs__more" tabIndex={-1} aria-hidden="true" onClick={() => nav.current?.scrollBy({ left: 220, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>›</button>}
+    </div>
+  );
+}
+
 function Confirm(p: { list: string[]; bad: ReturnType<typeof problems>; busy: boolean; close: () => void; publish: () => void; fix: (s: Section, id?: string) => void; discard: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => ref.current?.showModal(), []);
@@ -307,7 +325,7 @@ function Confirm(p: { list: string[]; bad: ReturnType<typeof problems>; busy: bo
       ) : (
         <>
           <h2 id="ask">¿Publicar estos cambios?</h2>
-          <ul>{p.list.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          <ul>{p.list.map((x, i) => <li key={i} class={x.includes(BIG) ? 'bad' : undefined}>{x}</li>)}</ul>
           <div class="row"><button type="button" class="b b--main" disabled={p.busy} onClick={p.publish}>{p.busy ? 'Publicando…' : 'Publicar'}</button><button type="button" class="b" onClick={p.close}>Seguir editando</button><button type="button" class="b b--text" onClick={p.discard}>Descartar todo</button></div>
         </>
       )}

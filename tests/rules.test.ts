@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import factory from '../src/data/contenido.json';
-import { batches, breadOn, cakeDay, cakePrice, changes, clean, firstCakeDay, groupHours, localNow, openState, priceOf, problems, promoState, promosOn, sellingDays, tr } from '../src/lib/rules';
+import { priceChange, batches, breadOn, cakeDay, cakePrice, changes, clean, firstCakeDay, groupHours, localNow, openState, priceOf, problems, promoState, promosOn, sellingDays, tr } from '../src/lib/rules';
 
 const content = () => clean(structuredClone(factory));
 const at = (iso: string) => new Date(iso); // Ecuador = UTC-5
@@ -155,5 +155,16 @@ describe('antes de publicar', () => {
     const o = content();
     o.products.reverse();
     expect(changes(a, o)).toEqual(['Pan: nuevo orden']);
+  });
+});
+
+describe('un precio que salta mucho', () => {
+  it('avisa si parece que faltó el punto', () => {
+    expect(priceChange(12.5, 1250)).toContain('revisa el punto');
+    expect(priceChange(12.5, 1.25)).toContain('revisa el punto');
+  });
+  it('no molesta con un cambio normal ni con un producto nuevo', () => {
+    expect(priceChange(12.5, 14)).toBe('$12.50 → $14.00');
+    expect(priceChange(0, 14)).toBe('$0.00 → $14.00');
   });
 });
