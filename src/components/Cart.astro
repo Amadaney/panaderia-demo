@@ -9,6 +9,7 @@ const t = ui[Astro.props.lang];
 <dialog class="cart" aria-labelledby="cart-title" data-cart>
   <div class="cart__in">
     <header><h2 id="cart-title">{t.cart}</h2><button type="button" class="x" data-cart-close aria-label={t.close}>×</button></header>
+    <p class="cart__undo" role="status" data-undo hidden><span></span><button type="button" class="cart__rm">{t.undo}</button></p>
     <div data-cart-empty><p>{t.cartEmpty}</p><button type="button" class="btn" data-cart-close data-to-shop>{t.heroCta}</button></div>
     <form novalidate hidden data-cart-form>
       <p class="cart__day">{t.msgDay}: <b data-cart-day></b></p>
@@ -25,6 +26,10 @@ const t = ui[Astro.props.lang];
         <label><input type="radio" name="delivery" value="pickup" checked /> {t.pickup}</label>
         <label><input type="radio" name="delivery" value="home" /> {t.home}</label>
       </fieldset>
+      <div class="cart__address" data-address hidden>
+        <label>{t.address}<input name="address" autocomplete="address-line1" maxlength="160" placeholder={t.addressHint} aria-describedby="address-error" /></label>
+        <p class="error" id="address-error" data-address-error hidden>{t.addressError}</p>
+      </div>
       <label>{t.note}<textarea name="note" rows="2" maxlength="300" placeholder={t.notePlaceholder}></textarea></label>
       <button class="btn btn--wide" data-cart-send>{t.send}</button>
     </form>

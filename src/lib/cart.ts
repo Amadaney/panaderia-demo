@@ -34,7 +34,7 @@ export const sum = (list: Line[], key: 'total' | 'saved' | 'qty') => list.reduce
 
 const link = (content: Content, text: string[]) => `https://wa.me/${content.business.whatsapp}?text=${encodeURIComponent(text.join('\n'))}`;
 
-export function orderUrl(list: Line[], content: Content, lang: Lang, d: { name: string; day: string; home: boolean; note: string }) {
+export function orderUrl(list: Line[], content: Content, lang: Lang, d: { name: string; day: string; home: boolean; address: string; note: string }) {
   const t = ui[lang];
   return link(content, [
     t.hello.replace('{name}', () => content.business.name), '',
@@ -43,6 +43,7 @@ export function orderUrl(list: Line[], content: Content, lang: Lang, d: { name: 
     `${t.msgDay}: ${longDate(d.day, lang)}`,
     `${t.msgName}: ${d.name}`,
     `${t.delivery}: ${d.home ? t.home : t.pickup}`,
+    ...(d.home && d.address ? [`${t.msgAddress}: ${d.address}`] : []),
     ...(d.note ? [`${t.msgNote}: ${d.note}`] : []),
   ]);
 }

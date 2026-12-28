@@ -58,7 +58,9 @@ describe('el pedido', () => {
     c.business.whatsapp = '12025550199';
     const list = lines(setQty({}, 'canela', 2), c, 'es', day);
     expect(sum(list, 'total')).toBe(256);
-    const url = orderUrl(list, c, 'es', { name: 'Ana & José', day, home: true, note: '¿Con café?' });
+    const url = orderUrl(list, c, 'es', { name: 'Ana & José', day, home: true, address: 'Calle 5 & Loja', note: '¿Con café?' });
+    expect(decodeURIComponent(url)).toContain('Dirección: Calle 5 & Loja');
+    expect(decodeURIComponent(orderUrl(list, c, 'es', { name: 'Ana & José', day, home: false, address: 'Calle 5 & Loja', note: '¿Con café?' }))).not.toContain('Calle 5');
     expect(url).toContain('12025550199');
     expect(decodeURIComponent(url)).toMatch(/Ana & José/);
     expect(decodeURIComponent(url)).toMatch(/martes,? 22 de diciembre/);
@@ -73,7 +75,7 @@ describe('el pedido', () => {
     const list = lines({ centeno: 1, lazo: 2 }, c, 'es', day);
     expect(list.map((l) => l.ok)).toEqual([false, true]);
     expect(sum(list, 'qty')).toBe(2);
-    expect(decodeURIComponent(orderUrl(list, c, 'es', { name: 'A', day, home: false, note: '' }))).not.toContain('centeno');
+    expect(decodeURIComponent(orderUrl(list, c, 'es', { name: 'A', day, home: false, address: '', note: '' }))).not.toContain('centeno');
   });
   it('olvida panes que ya no existen y cantidades dañadas', () => {
     expect(known({ lazo: 2, fantasma: 1, crema: -3, dona: 1.5 }, base())).toEqual({ lazo: 2 });

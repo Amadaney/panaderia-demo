@@ -61,6 +61,11 @@ const dialog = $<HTMLDialogElement>('[data-cart]');
 const form = $<HTMLFormElement>('[data-cart-form]');
 const nameInput = form.elements.namedItem('name') as unknown as HTMLInputElement;
 const nameError = $('[data-name-error]');
+const addressInput = form.elements.namedItem('address') as unknown as HTMLInputElement;
+const addressError = $('[data-address-error]');
+const undoBox = $('[data-undo]');
+/** El pedido como estaba antes de quitar algo, por si fue sin querer. */
+let beforeRemove: Cart | null = null;
 let cart: Cart = {};
 try {
   const saved = preview ? {} : JSON.parse(localStorage.getItem(KEY) ?? '{}');
@@ -127,30 +132,57 @@ $('[data-cart-lines]').addEventListener('click', (e) => {
   const id = button?.closest('li')?.dataset.id;
   if (!button || !id) return;
   const step = button.dataset.step;
+  const before = cart;
+  const label = $('strong', button.closest('li')!).textContent!;
   cart = setQty(cart, id, step ? (cart[id] ?? 0) + Number(step) : 0);
   paintCart();
+  undoBox.hidden = id in cart;
+  if (!undoBox.hidden) {
+    beforeRemove = before;
+    $('span', undoBox).textContent = t.undoText.replace('{name}', () => label);
+    $('button', undoBox).focus();
+    return;
+  }
   // Al volver a dibujar la lista, el foco vuelve al mismo botón.
   ($(`[data-id="${id}"] [data-step="${step}"]`) ?? $('[data-cart-close]')).focus();
 });
-nameInput.addEventListener('input', () => {
-  nameError.hidden = true;
-  nameInput.removeAttribute('aria-invalid');
+$('button', undoBox).addEventListener('click', () => {
+  if (beforeRemove) cart = beforeRemove;
+  undoBox.hidden = true;
+  paintCart();
+  $('[data-cart-lines] button').focus();
 });
+
+const needed = [[nameInput, nameError], [addressInput, addressError]] as const;
+for (const [input, error] of needed) {
+  input.addEventListener('input', () => {
+    error.hidden = true;
+    input.removeAttribute('aria-invalid');
+  });
+}
+const wantsHome = () => new FormData(form).get('delivery') === 'home';
+form.addEventListener('change', () => ($('[data-address]').hidden = !wantsHome()));
+/** Marca lo que falta y lleva al primer cuadro vacío. */
+function complete() {
+  const empty = needed.filter(([input]) => !input.value.trim() && (input !== addressInput || wantsHome()));
+  for (const [input, error] of empty) {
+    error.hidden = false;
+    input.setAttribute('aria-invalid', 'true');
+  }
+  empty[0]?.[0].focus();
+  return !empty.length;
+}
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (!complete()) return;
   const name = nameInput.value.trim();
-  if (!name) {
-    nameError.hidden = false;
-    nameInput.setAttribute('aria-invalid', 'true');
-    nameInput.focus();
-    return;
-  }
   if (preview) return;
   const f = new FormData(form);
-  const href = orderUrl(lines(cart, content, lang, dayOf(ctx())), content, lang, { name, day: dayOf(ctx()), home: f.get('delivery') === 'home', note: String(f.get('note') ?? '').trim() });
+  const href = orderUrl(lines(cart, content, lang, dayOf(ctx())), content, lang, { name, day: dayOf(ctx()), home: wantsHome(), address: addressInput.value.trim(), note: String(f.get('note') ?? '').trim() });
   window.open(href, '_blank', 'noopener');
 });
 dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+dialog.addEventListener('close', () => (undoBox.hidden = true));
 
 // ---------- Torta ----------
 

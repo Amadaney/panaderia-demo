@@ -35,7 +35,7 @@ const data = JSON.stringify({ content, lang, now: now.toISOString() }).replace(/
         <a href="#horno">{t.story}</a>
         <a href="#visita">{t.visit}</a>
       </nav>
-      <a class="lang" href={alt} hreflang={es ? 'en' : 'es'} aria-label={t.otherLang}>{es ? 'EN' : 'ES'}</a>
+      <a class="lang" href={alt} hreflang={es ? 'en' : 'es'}>{es ? 'EN' : 'ES'}<span class="visually-hidden">, {t.otherLang}</span></a>
       <button type="button" class="btn bag" data-cart-open aria-haspopup="dialog">{t.cart} <span class="bag__n" data-count>0</span><span class="visually-hidden">{t.inCart}</span></button>
       <button type="button" class="burger" aria-expanded="false" aria-controls="menu" data-menu><span class="visually-hidden">{t.menu}</span><i></i><i></i></button>
     </div>
