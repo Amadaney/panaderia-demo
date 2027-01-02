@@ -44,7 +44,7 @@ button { cursor: pointer; }
 /* Barra */
 .top { position: sticky; top: 0; z-index: 10; background: var(--flour); }
 .top__bar { display: flex; align-items: center; gap: 26px; min-height: 72px; }
-.brand { margin-right: auto; font: 800 1.7rem/1 var(--display); letter-spacing: -0.02em; text-decoration: none; overflow-wrap: anywhere; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; font: 800 1.7rem/1 var(--display); letter-spacing: -0.02em; text-decoration: none; overflow-wrap: anywhere; }
 nav { display: flex; gap: 28px; }
 nav a { padding-block: 11px; font-weight: 550; text-decoration: none; background: linear-gradient(var(--crust), var(--crust)) 0 calc(100% - 7px) / 0 3px no-repeat; transition: background-size 0.3s var(--out); }
 nav a:hover { background-size: 100% 3px; }
