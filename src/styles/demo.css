@@ -1,0 +1,11 @@
+/* Ventana del modo demo (scripts/demo.ts): cómo le llega el mensaje al negocio */
+.demo { width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 26px 22px 14px; overflow: auto; border: 0; border-radius: 16px; background: var(--flour); color: var(--ink); }
+.demo[open] { display: grid; gap: 16px; }
+.demo::backdrop { background: #14303fb3; }
+.demo__title { font: 800 2rem/1.05 var(--display); text-wrap: balance; outline: none; }
+.demo__chat { padding: 14px; border-radius: 12px; background: #e6ddd3; color: #111b21; }
+.demo__who { margin-bottom: 6px; color: #075e54; font-size: 0.9375rem; font-weight: 650; }
+.demo__msg { width: fit-content; max-width: 100%; padding: 10px 12px; border-radius: 3px 12px 12px; background: #fff; font-size: 1rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.demo__note { font-size: 1rem; line-height: 1.5; }
+.demo__cta { width: 100%; text-align: center; }
+.demo__back { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

@@ -5,6 +5,7 @@ import { dayOf, dayWord, longDate, regions, type RegionName } from '../lib/rende
 import { cakeDay, cakePrice, clean, firstCakeDay, money } from '../lib/rules';
 import { onDemoPublish, readPublished } from '../lib/store';
 import type { Content, Lang } from '../lib/types';
+import { openWhatsApp, watchLinks } from './demo';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, from: ParentNode = document) => from.querySelector<T>(s)!;
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, from: ParentNode = document) => [...from.querySelectorAll<T>(s)];
@@ -16,6 +17,7 @@ const factory = start.content;
 let content = factory;
 /** true dentro del panel: muestra el borrador y no abre WhatsApp. */
 const preview = window.parent !== window && new URLSearchParams(location.search).has('vista-previa');
+if (!preview) watchLinks();
 
 /** Día de retiro elegido, AAAA-MM-DD. Vacío = el primero en que se atiende. */
 let day = '';
@@ -179,7 +181,7 @@ form.addEventListener('submit', (e) => {
   if (preview) return;
   const f = new FormData(form);
   const href = orderUrl(lines(cart, content, lang, dayOf(ctx())), content, lang, { name, day: dayOf(ctx()), home: wantsHome(), address: addressInput.value.trim(), note: String(f.get('note') ?? '').trim() });
-  window.open(href, '_blank', 'noopener');
+  openWhatsApp(href);
 });
 dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
 dialog.addEventListener('close', () => (undoBox.hidden = true));
@@ -251,7 +253,7 @@ cakeForm.addEventListener('submit', (e) => {
     cakeField('name').focus();
     return;
   }
-  if (!preview) window.open(cakeUrl(content, lang, { ...order, name }), '_blank', 'noopener');
+  if (!preview) openWhatsApp(cakeUrl(content, lang, { ...order, name }));
 });
 
 // ---------- Clics (sirven también para lo que se dibuja después) ----------
