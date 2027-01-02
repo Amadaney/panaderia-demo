@@ -143,7 +143,7 @@ export const regions = {
     return promosOn(content, today)
       .map((p) => {
         const items = content.products.filter((x) => p.productIds.includes(x.id) && x.image && x.available).slice(0, 3);
-        const year = p.end.slice(0, 4) === today.slice(0, 4) ? '' : `${lang === 'es' ? ' de' : ','} ${p.end.slice(0, 4)}`;
+        const year = `${lang === 'es' ? ' de' : ','} ${p.end.slice(0, 4)}`;
         return `<article class="promo"><p class="promo__off">−${p.percent} %</p><div><h2>${esc(tr(p.name, lang))}</h2><p>${esc(tr(p.text, lang))}</p><p class="promo__date">${ui[lang].promoUntil} ${dayMonth(p.end, lang)}${year}</p></div><div class="promo__photos">${items.map((x) => picture(x.image, '180px')).join('')}</div></article>`;
       })
       .join('');
