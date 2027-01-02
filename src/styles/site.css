@@ -109,14 +109,14 @@ nav a:hover { background-size: 100% 3px; }
 .batch header p { margin-top: 10px; color: var(--muted); }
 .batch.is-out header p { color: var(--bark); font-weight: 650; }
 .batch ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 44px 28px; }
-.loaf { display: grid; grid-template-rows: auto auto 1fr auto; }
+.loaf { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; }
 .loaf__photo { position: relative; display: grid; place-items: center; aspect-ratio: 1.08; margin-bottom: 14px; }
 .loaf__photo img { max-width: 88%; max-height: 210px; width: auto; filter: var(--rest); transition: rotate 0.5s var(--out), scale 0.5s var(--out); }
 .loaf__photo .cover { width: 86%; max-height: none; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
 .loaf:not(.is-gone):hover .loaf__photo img { rotate: -5deg; scale: 1.05; }
 .loaf h4 { font-size: 1.1875rem; font-weight: 650; line-height: 1.25; }
 .loaf h4 + p { margin-top: 3px; color: var(--muted); }
-.loaf__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.loaf__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
 .price strong { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .price s { color: var(--muted); }
 .add { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 16px 8px 12px; border: 0; border-radius: 10px; background: var(--crust); font-weight: 650; transition: background 0.2s, translate 0.2s; }
